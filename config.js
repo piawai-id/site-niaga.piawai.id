@@ -4,29 +4,105 @@
    appHitung = kolom hitung (hitung.js): kali | kurang | jumlah | n.
    appCetak = dokumen cetak (cetak/cetak.js). appLaporan = laporan (laporan.js). appBeranda = landing dan dashboard (beranda.js, notif.js).
    menuData = menu dan rute (menu.js). Skema tabel ada di niaga.data.js. */
+// backend: DonatJS API (dibaca api.js)
+var appApi = {"url": "https://api.piawai.id", "db": "niaga"};
+
 var appInfo = {
   "nama": "Niaga",
   "organisasi": "Usaha Niaga Contoh",
   "deskripsi": "Transaksi jual (dengan pilihan distribusi) dan beli, pembayaran, kasir untuk penjualan tunai di tempat (Tunai atau QRIS), distribusi barang keluar dan masuk, stok per gudang dan toko, dan jurnal akuntansi. Jurnal diisi manual; stok belum berkurang otomatis.",
   "prefix": "niaga",
+  "login": true,
   "qris": "",
   "kop": {
     "logo": "",
     "kota": "Bandung",
     "alamat": ["Jl. Contoh No. 1, Bandung", "Telp 022-0000-0000 | niaga@example.com"]
   },
-  "profil": {
-    "nama": "Nama Petugas",
-    "jabatan": "Admin Penjualan",
-    "peran": "Administrator",
-    "unit": "Usaha Niaga Contoh",
-    "email": "niaga@example.com",
-    "telepon": "0812-0000-0000",
-    "bio": "Ganti isi profil ini di config.js (appInfo.profil)."
+  "warna": {"Belum dibaca": "#e08a1e", "Dibaca": "#8a8f98"},
+  "profil": {"nama": "Tamu", "jabatan": "", "peran": "Tamu", "unit": "Usaha Niaga Contoh", "email": "", "telepon": "", "bio": ""}
+};
+
+var appAkses = {
+ "tb": "pengguna",
+ "email": "email",
+ "peran": "peran",
+ "bawaan": "pelanggan",
+ "admin": "admin",
+ "bebas": [
+  "beranda/beranda",
+  "m_unduhan/m_unduhan"
+ ],
+ "aturan": {
+  "admin": {
+   "menu": "*"
+  },
+  "petugas": {
+   "menu": [
+    "beranda",
+    "dashboard",
+    "profil",
+    "katalog-katalog",
+    "m_kasir-m_kasir",
+    "m_kontak-m_kontak",
+    "m_kategori-m_kategori",
+    "m_produk-m_produk",
+    "m_produkdetail-m_produkdetail",
+    "m_gudang-m_gudang",
+    "m_toko-m_toko",
+    "m_armada-m_armada",
+    "m_penjualan-m_penjualan",
+    "m_pembelian-m_pembelian",
+    "m_retur-m_retur",
+    "m_pembayaran-m_pembayaran",
+    "m_pengiriman-m_pengiriman",
+    "m_penerimaan-m_penerimaan",
+    "m_mutasi-m_mutasi",
+    "pesan",
+    "m_unduhan-m_unduhan"
+   ]
+  },
+  "pelanggan": {
+   "menu": [
+    "beranda",
+    "dashboard",
+    "profil",
+    "m_penjualan-m_penjualan",
+    "pesan",
+    "m_unduhan-m_unduhan"
+   ],
+   "lihat": {
+    "penjualan": "pelanggan_id.pengguna_id"
+   }
   }
+ }
+};
+
+// Login lewat portal SSO; token dan data ditangani api.js
+var appSso = {"server": "https://sso.piawai.id/", "slug": "niaga", "app": "niaga"};
+
+// profil publik, kontak, dan izin pesan: sama dengan DonatJS Learn (komponen auth.js dan pesan.js)
+var profilPublik = {
+  "slug": "slug", "status": "profil", "terbuka": "Publik", "tertutup": "Privat", "bio": "bio", "tampil": ["bio"], "peserta": "id",
+  "pesan": "terima_pesan",
+  "kontak": [
+    {"k": "email_publik", "label": "Email kontak", "jenis": "email", "contoh": "nama@domain.com"},
+    {"k": "telepon", "label": "Telepon / WhatsApp", "jenis": "telepon", "contoh": "0812 3456 7890"},
+    {"k": "website", "label": "Website", "jenis": "url", "contoh": "https://situsanda.com"},
+    {"k": "instagram", "label": "Instagram", "jenis": "sosial", "basis": "https://instagram.com/", "contoh": "username atau tautan"},
+    {"k": "facebook", "label": "Facebook", "jenis": "sosial", "basis": "https://facebook.com/", "contoh": "username atau tautan"},
+    {"k": "x", "label": "X (Twitter)", "jenis": "sosial", "basis": "https://x.com/", "contoh": "username atau tautan"},
+    {"k": "linkedin", "label": "LinkedIn", "jenis": "sosial", "basis": "https://linkedin.com/in/", "contoh": "username atau tautan"},
+    {"k": "youtube", "label": "YouTube", "jenis": "sosial", "basis": "https://youtube.com/@", "contoh": "nama kanal atau tautan"},
+    {"k": "tiktok", "label": "TikTok", "jenis": "sosial", "basis": "https://tiktok.com/@", "contoh": "username atau tautan"},
+    {"k": "github", "label": "GitHub", "jenis": "sosial", "basis": "https://github.com/", "contoh": "username atau tautan"}
+  ],
+  "rincian": {}
 };
 
 var appModul = {
+  "m_pengguna": {"tb":"pengguna","judul":"Pengguna","sub":"Akun dan peran","cols":["nama","email","peran"]},
+  "m_unduhan": {"tb":"unduhan","judul":"Unduhan","sub":"Panduan dan templat","cols":["nama","jenis","berkas","keterangan"],"kartu":{"berkas":"berkas","teks":"keterangan","kelompok":"jenis","kelola":["admin"]}},
   "m_jenisdiskon": {"tb":"jenis_diskon","judul":"Diskon","sub":"Macam-macam diskon. Tarif adalah acuan; rupiah diskon diisi di tab diskon pada faktur atau pembelian","cols":["kode","nama","kelompok","tipe","nilai","status","#n_diskon_jual_jenis","#n_diskon_beli_jenis"]},
   "m_kontak": {"tb":"kontak","judul":"Kontak","sub":"Buku alamat pelanggan, pemasok, karyawan, bank, dan pihak lain; chip memilih kategori. Klik kontak lalu Detail Produk untuk melihat produknya","cols":["kode","nama","kategori","telepon","kota","status","#n_penjualan_kontak","#n_pembelian_kontak","#n_detail_kontak"],"taut":[{"t":"Detail Produk","modul":"m_produkdetail","kolom":"kontak_id"}]},
   "m_kategori": {"tb":"kategori","judul":"Kategori","sub":"Kelompok produk"},
@@ -135,6 +211,7 @@ var appKatalog = {
 var appBeranda = {
   "istilah": "Faktur",
   "tunggu": "Draft",
+  "peran": {"tamu": {"slides": [{"kelas": "v0", "gen": "niaga/1/scene", "art": "cart", "judul": "Niaga", "teks": "Masuk untuk memakai aplikasi, atau lihat panduan di Unduhan.", "tombol": [["Unduhan", "m_unduhan-m_unduhan"]]}], "kpi": [{"nama": "Produk", "icon": "cart", "tb": "produk"}]}, "pelanggan": {"slides": [{"kelas": "v0", "gen": "niaga/1/scene", "art": "cart", "judul": "Faktur Anda", "teks": "Lihat faktur dan unduh panduan.", "tombol": [["Faktur", "m_penjualan-m_penjualan"], ["Unduhan", "m_unduhan-m_unduhan"]]}], "kpi": [{"nama": "Jumlah Faktur", "icon": "struk", "tb": "penjualan"}, {"nama": "Total Pembelian", "icon": "koin", "tb": "penjualan", "jumlah": "#total"}, {"nama": "Belum Dibayar", "icon": "uang", "tb": "penjualan", "jumlah": "#piutang", "saring": {"status": "Faktur"}}], "kpi2": [], "bar": {"judul": "Nilai per Faktur (Rp ribu)", "tb": "penjualan", "per": "nomor", "jumlah": "#total", "bagi": 1000, "satuan": "ribu"}}, "petugas": {"slides": [{"kelas": "v0", "gen": "niaga/1/scene", "art": "cart", "judul": "Ruang petugas", "teks": "Layani kasir, penjualan, dan distribusi.", "tombol": [["Kasir", "katalog-katalog"], ["Jual", "m_penjualan-m_penjualan"]]}]}},
   "tungguTeks": "belum difakturkan",
   /* Kunci landing (dibaca landing.js lewat beranda.js): tema, hero, gerak, ikon*, logo, detik, slides.
      hero.gen dan slides[].gen = ilustrasi gen.js "slug/varian/mode" (slug niche = niaga). */
@@ -194,7 +271,7 @@ var appAksen = {
 appAksen.warna = appAksenPalet[appBeranda.tema.palet] || {};
 
 var menuData = {
-  "rute": { "beranda": "beranda/beranda/1", "dashboard": "beranda/dashboard/1", "profil": "beranda/profil/1", "m_kontak-m_kontak": "m_kontak/m_kontak/1", "m_jenisdiskon-m_jenisdiskon": "m_jenisdiskon/m_jenisdiskon/1", "katalog-katalog": "katalog/katalog/1", "m_kasir-m_kasir": "m_kasir/m_kasir/1", "m_kategori-m_kategori": "m_kategori/m_kategori/1", "m_pembayaran-m_pembayaran": "m_pembayaran/m_pembayaran/1", "m_produk-m_produk": "m_produk/m_produk/1", "m_produkdetail-m_produkdetail": "m_produkdetail/m_produkdetail/1", "m_armada-m_armada": "m_armada/m_armada/1", "m_akun-m_akun": "m_akun/m_akun/1", "m_gudang-m_gudang": "m_gudang/m_gudang/1", "m_toko-m_toko": "m_toko/m_toko/1", "m_penjualan-m_penjualan": "m_penjualan/m_penjualan/1", "m_pembelian-m_pembelian": "m_pembelian/m_pembelian/1", "m_pengiriman-m_pengiriman": "m_pengiriman/m_pengiriman/1", "m_penerimaan-m_penerimaan": "m_penerimaan/m_penerimaan/1", "m_retur-m_retur": "m_retur/m_retur/1", "m_mutasi-m_mutasi": "m_mutasi/m_mutasi/1", "m_jurnal-m_jurnal": "m_jurnal/m_jurnal/1", "lap-bulanan": "lap/bulanan/semua", "lap-pelanggan": "lap/pelanggan/semua", "lap-pembelian": "lap/pembelian/semua", "lap-stok": "lap/stok/1", "lap-jurnal": "lap/jurnal/1", "lap-nersal": "lap/nersal/semua", "lap-jenisakun": "lap/jenisakun/1", "lap-diskonjual": "lap/diskonjual/1", "lap-diskonbeli": "lap/diskonbeli/1", "lap-metodebayar": "lap/metodebayar/1", "lap-distribusi": "lap/distribusi/semua", "lap-kasirbulan": "lap/kasirbulan/semua" },
+  "rute": { "pesan": "pesan/kotak/masuk", "beranda": "beranda/beranda/1", "dashboard": "beranda/dashboard/1", "profil": "beranda/profil/1", "m_kontak-m_kontak": "m_kontak/m_kontak/1", "m_pengguna-m_pengguna": "m_pengguna/m_pengguna/1", "m_unduhan-m_unduhan": "m_unduhan/m_unduhan/1", "m_jenisdiskon-m_jenisdiskon": "m_jenisdiskon/m_jenisdiskon/1", "katalog-katalog": "katalog/katalog/1", "m_kasir-m_kasir": "m_kasir/m_kasir/1", "m_kategori-m_kategori": "m_kategori/m_kategori/1", "m_pembayaran-m_pembayaran": "m_pembayaran/m_pembayaran/1", "m_produk-m_produk": "m_produk/m_produk/1", "m_produkdetail-m_produkdetail": "m_produkdetail/m_produkdetail/1", "m_armada-m_armada": "m_armada/m_armada/1", "m_akun-m_akun": "m_akun/m_akun/1", "m_gudang-m_gudang": "m_gudang/m_gudang/1", "m_toko-m_toko": "m_toko/m_toko/1", "m_penjualan-m_penjualan": "m_penjualan/m_penjualan/1", "m_pembelian-m_pembelian": "m_pembelian/m_pembelian/1", "m_pengiriman-m_pengiriman": "m_pengiriman/m_pengiriman/1", "m_penerimaan-m_penerimaan": "m_penerimaan/m_penerimaan/1", "m_retur-m_retur": "m_retur/m_retur/1", "m_mutasi-m_mutasi": "m_mutasi/m_mutasi/1", "m_jurnal-m_jurnal": "m_jurnal/m_jurnal/1", "lap-bulanan": "lap/bulanan/semua", "lap-pelanggan": "lap/pelanggan/semua", "lap-pembelian": "lap/pembelian/semua", "lap-stok": "lap/stok/1", "lap-jurnal": "lap/jurnal/1", "lap-nersal": "lap/nersal/semua", "lap-jenisakun": "lap/jenisakun/1", "lap-diskonjual": "lap/diskonjual/1", "lap-diskonbeli": "lap/diskonbeli/1", "lap-metodebayar": "lap/metodebayar/1", "lap-distribusi": "lap/distribusi/semua", "lap-kasirbulan": "lap/kasirbulan/semua" },
   "nav": [
     {"id":1,"parent_id":0,"slot":1,"nama":"Beranda","singkat":"Beranda","deskripsi":"","url":"beranda","ikon":"house"},
     {"id":2,"parent_id":0,"slot":2,"nama":"Dashboard","singkat":"Dashboard","deskripsi":"Ringkasan data","url":"dashboard","ikon":"menu"},
@@ -236,6 +313,10 @@ var menuData = {
     {"id":38,"parent_id":20,"nama":"Pembayaran per Metode","singkat":"Metode Bayar","deskripsi":"Total pembayaran per metode","url":"lap-metodebayar","ikon":""},
     {"id":43,"parent_id":20,"nama":"Kegiatan Kasir per Bulan","singkat":"Kasir","deskripsi":"Kegiatan dan omzet kasir per bulan","url":"lap-kasirbulan","ikon":""},
     {"id":24,"parent_id":20,"nama":"Stok per Gudang","singkat":"Stok","deskripsi":"Stok tiap gudang","url":"lap-stok","ikon":""},
+    {"id": 47, "parent_id": 3, "nama": "Pengguna", "singkat": "Pengguna", "deskripsi": "", "url": "m_pengguna-m_pengguna", "ikon": ""},
+    {"id": 48, "parent_id": 0, "nama": "Unduhan", "singkat": "Unduhan", "deskripsi": "", "url": "", "ikon": "struk", "slot": 4},
+    {"id": 49, "parent_id": 48, "nama": "Berkas Unduhan", "singkat": "Berkas Unduhan", "deskripsi": "", "url": "m_unduhan-m_unduhan", "ikon": ""},
+    {"id":60,"parent_id":0,"slot":4,"nama":"Pesan","singkat":"Pesan","deskripsi":"Pesan internal","url":"pesan","ikon":"envelope"},
     {"id":26,"parent_id":0,"slot":5,"nama":"Profil","singkat":"Profil","deskripsi":"Akun dan hak akses","url":"profil","ikon":"person"}
   ]
 };
